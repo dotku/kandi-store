@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 
 interface FormData {
@@ -13,7 +13,7 @@ interface FormData {
   description: string;
 }
 
-export default function CustomOrderPage() {
+function CustomOrderForm() {
   const searchParams = useSearchParams();
   const productFromUrl = searchParams.get("product");
 
@@ -24,12 +24,11 @@ export default function CustomOrderPage() {
     productType: "",
     colors: "",
     size: "",
-    description: productFromUrl ? `I'm interested in ordering: ${productFromUrl}` : "",
+    description: "",
   });
 
   useEffect(() => {
     if (productFromUrl) {
-      // Auto-detect product type from name
       const lowerName = productFromUrl.toLowerCase();
       let productType = "";
       if (lowerName.includes("star")) productType = "star";
@@ -43,6 +42,7 @@ export default function CustomOrderPage() {
       }));
     }
   }, [productFromUrl]);
+
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errors, setErrors] = useState<Partial<FormData>>({});
 
@@ -75,7 +75,6 @@ export default function CustomOrderPage() {
     e.preventDefault();
 
     if (validateForm()) {
-      // In a real app, you would send this to an API
       console.log("Form submitted:", formData);
       setIsSubmitted(true);
     }
@@ -88,7 +87,6 @@ export default function CustomOrderPage() {
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    // Clear error when user starts typing
     if (errors[name as keyof FormData]) {
       setErrors((prev) => ({ ...prev, [name]: undefined }));
     }
@@ -364,5 +362,13 @@ export default function CustomOrderPage() {
         </div>
       </section>
     </>
+  );
+}
+
+export default function CustomOrderPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
+      <CustomOrderForm />
+    </Suspense>
   );
 }
